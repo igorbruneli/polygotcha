@@ -102,6 +102,14 @@
         </div>
       </div>
     </div>
+    <!-- The keyboard's three translation modes, labelled and explained as in
+         the app's Settings. Picking one replays the scene in that mode. -->
+    <div class="modes" id="modes" role="radiogroup" aria-label="Translation mode">
+      <button type="button" role="radio" aria-checked="false" data-mode="manual" data-i18n="demo.manual">Manual</button>
+      <button type="button" role="radio" aria-checked="true" data-mode="preview" data-i18n="demo.preview">Preview</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="auto" data-i18n="demo.auto">Automatic</button>
+    </div>
+    <p class="mode-note" id="mode-note" aria-live="polite"></p>
   </section>
 
   <section class="feature wrap">

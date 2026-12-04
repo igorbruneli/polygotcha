@@ -768,6 +768,83 @@ section { padding: clamp(80px, 11vw, 140px) 0; }
   stroke-linejoin: round;
 }
 
+/* Manual mode's idle slot: the tone chip first, then the hint, which wraps
+   to two lines and shrinks a little to fit beside it, as in the app. */
+.kstatus .idle { display: flex; align-items: center; gap: calc(8 * var(--u)); min-width: 0; }
+.kstatus .idle .tone { flex-shrink: 0; }
+
+.kstatus .hint.two {
+  white-space: normal;
+  font-size: calc(12 * var(--u));
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* SF Symbols' translate glyph: the filled bubble's 文 is cut out in the
+   colour behind it, the bar's charcoal or the signal. */
+.tr { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tr .fillb { fill: currentColor; }
+.tr .cut { stroke: var(--cut, #2c2c2d); stroke-width: 1.6; }
+
+.kstatus .hint .tr {
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  vertical-align: calc(-3.5 * var(--u));
+  margin: 0 calc(1 * var(--u));
+}
+
+.kbtn { color: #fff; }
+.kbtn .tr { width: calc(21 * var(--u)); height: calc(21 * var(--u)); stroke-width: 1.7; }
+.kbtn.signal { --cut: #6f77fc; }
+
+/* The mode switch under the demo: the page's own ink and paper, since it
+   belongs to the page rather than to the phone. */
+.modes {
+  display: flex;
+  width: fit-content;
+  margin: 34px auto 0;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hairline), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.modes button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.modes button:hover { color: var(--ink); }
+.modes button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+.modes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.mode-note {
+  max-width: 34ch;
+  min-height: 2.9em;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (max-width: 400px) {
+  .modes button { padding: 8px 13px; font-size: 14px; }
+}
+
 /* ---------- Feature statements ---------- */
 
 .feature { text-align: center; }

@@ -236,11 +236,11 @@
 
   // ----- Keyboard demo -----
   //
-  // A replica of the keyboard as it ships, in its default setup: Preview
-  // mode with Tone on, so the bar idles with the tone chip, offers the
-  // translation after a pause, and once it is in the field offers the check
-  // (an eye) and undo. Keys, widths and colours follow the app's
-  // KeyboardLayout and KeyboardGeometry; when those change, change this.
+  // A replica of the keyboard as it ships, Tone on, in whichever of its
+  // three translation modes the switch below it selects; Preview, the app's
+  // default, to begin with. Keys, widths, colours and what the bar shows in
+  // each state follow the app's KeyboardLayout, KeyboardGeometry and
+  // TranslationBar; when those change, change this.
 
   var krows = document.getElementById("krows");
   if (!krows) return;
@@ -254,6 +254,10 @@
     check: '<svg viewBox="0 0 24 24"><path d="m5 12.6 4.6 4.6L19.2 7.4"/></svg>',
     eye: '<svg viewBox="0 0 24 24"><path d="M2.2 12S5.8 5.4 12 5.4 21.8 12 21.8 12 18.2 18.6 12 18.6 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',
     undo: '<svg viewBox="0 0 24 24"><path d="M8.8 14.2 3.8 9.2l5-5M3.8 9.2h10.8a5.6 5.6 0 0 1 0 11.2h-3.4"/></svg>',
+    proof: '<svg viewBox="0 0 24 24"><path d="m3 6.5 2.1 2.1 3.7-3.9M11.6 6.6h9.2M3.4 12.4h17.4M3.4 18.1h17.4"/></svg>',
+    // SF Symbols' "translate": an outlined bubble with an A, and a filled
+    // one with 文 cut out of it in whatever is behind.
+    translate: '<svg class="tr" viewBox="0 0 24 24"><path d="M3.6 2.8h8.2a2.1 2.1 0 0 1 2.1 2.1v4.6a2.1 2.1 0 0 1-2.1 2.1H8.3l-3.1 2.6v-2.6H3.6a2.1 2.1 0 0 1-2.1-2.1V4.9a2.1 2.1 0 0 1 2.1-2.1Z"/><path d="M5.3 9.6 7.7 4.4l2.4 5.2M6.2 7.8h3"/><path class="fillb" d="M12.2 9.4h8.2a2.1 2.1 0 0 1 2.1 2.1v4.6a2.1 2.1 0 0 1-2.1 2.1h-1.6v2.6l-3.1-2.6h-3.5a2.1 2.1 0 0 1-2.1-2.1v-4.6a2.1 2.1 0 0 1 2.1-2.1Z"/><path class="cut" d="M13.4 12h5.8M16.3 10.9V12M14.6 12.6c.5 1.9 1.9 3.3 4.1 4M18 12.6c-.5 1.9-1.9 3.3-4.1 4"/></svg>',
     done: '<svg class="ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/><path d="m4.7 8.3 2.2 2.2 4.4-4.5"/></svg>',
     look: '<svg class="look" viewBox="0 0 24 24"><path d="M2.2 12S5.8 5.4 12 5.4 21.8 12 21.8 12 18.2 18.6 12 18.6 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',
   };
@@ -335,6 +339,15 @@
   var sendButton = document.getElementById("send");
   var chipFrom = document.getElementById("chip-from");
   var chipTo = document.getElementById("chip-to");
+  var modeGroup = document.getElementById("modes");
+  var modeNote = document.getElementById("mode-note");
+
+  var mode = "preview";
+  var MODE_NOTE = {
+    manual: ["demo.manual.p", "Translate only when you tap the translate button."],
+    preview: ["demo.preview.p", "Shows a translation preview after you pause. Tap it to replace your text."],
+    auto: ["demo.auto.p", "Replaces your text automatically after you pause. Undo is one tap away."],
+  };
 
   // ---- The bar, one state at a time, as TranslationBar draws it ----
 
@@ -369,9 +382,21 @@
 
   var STATES = {
     idle: function () {
-      put(status, el("hint", t("demo.hint", "Type, pause, translate")));
-      put(slot2, null);
-      put(slot1, toneChip());
+      if (mode === "manual") {
+        // Manual puts the translate button in the action slot, so the tone
+        // chip moves into the idle slot beside the hint, and proofreading
+        // takes the secondary slot: the pause is free for it in this mode.
+        var idle = el("idle");
+        idle.appendChild(toneChip());
+        idle.appendChild(el("hint two", t("demo.tap", "Tap {icon} to translate").replace("{icon}", ICON.translate)));
+        put(status, idle);
+        put(slot2, el("glass kbtn", ICON.proof));
+        put(slot1, el("glass kbtn signal", ICON.translate));
+      } else {
+        put(status, el("hint", t("demo.hint", "Type, pause, translate")));
+        put(slot2, null);
+        put(slot1, toneChip());
+      }
     },
     translating: function () {
       put(status, note(ICON.spin, t("demo.translating", "Translating…")));
@@ -403,13 +428,23 @@
     STATES[name](a, b);
   }
 
+  function toneControl() {
+    return mode === "manual" ? status.querySelector(".tone") : slot1.firstChild;
+  }
+
+  function renderModes() {
+    modeGroup.setAttribute("aria-label", t("demo.modes", "Translation mode"));
+    modeGroup.querySelectorAll("button").forEach(function (button) {
+      button.setAttribute("aria-checked", String(button.getAttribute("data-mode") === mode));
+    });
+    modeNote.textContent = t(MODE_NOTE[mode][0], MODE_NOTE[mode][1]);
+  }
+
   demoRefresh = function () {
     spaceLabel.textContent = t("demo.space", "space");
+    renderModes();
     if (shown) show(shown[0], shown[1], shown[2]);
   };
-  // At rest until the demo scrolls into view: an empty field, shift on.
-  show("idle");
-  demoRefresh();
 
   // ---- Keys ----
 
@@ -421,7 +456,11 @@
     });
     fnKeys.shift.classList.toggle("on", on);
   }
+
+  // At rest until the demo scrolls into view: an empty field, shift on.
   setShift(true);
+  show("idle");
+  demoRefresh();
 
   var calloutTimer = null;
   function press(key, ch) {
@@ -444,55 +483,6 @@
     callout.classList.add("on");
     clearTimeout(calloutTimer);
     calloutTimer = setTimeout(function () { callout.classList.remove("on"); }, 110);
-  }
-
-  var still = {
-    incoming: "Salut ! Tu viens ce soir ?",
-    translated: "Oui ! Je viens à quelle heure ?",
-  };
-
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion) {
-    // A single, final frame: no typing loop.
-    bubble.textContent = still.incoming;
-    composed.textContent = still.translated;
-    sendButton.classList.add("on");
-    show("replaced");
-    document.getElementById("caret").remove();
-    return;
-  }
-
-  function wait(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
-  async function tap(node) {
-    if (!node) return;
-    node.classList.add("tap");
-    await wait(170);
-    node.classList.remove("tap");
-    await wait(60);
-  }
-
-  async function type(text) {
-    for (var i = 0; i < text.length; i++) {
-      var ch = text[i];
-      var key = letters[ch.toLowerCase()];
-      if (key) {
-        press(key, ch);
-        if (shift) setShift(false);
-      } else if (ch === " ") {
-        press(fnKeys.space);
-      }
-      // Punctuation lives on the 123 layer; the demo types it without
-      // flipping layers, which would be a blur at this speed anyway.
-      composed.textContent += ch;
-      sendButton.classList.add("on");
-      // Auto-capitalization, as the keyboard does it: shift comes back on
-      // after the end of a sentence.
-      if (ch === " " && /[.!?]\s$/.test(composed.textContent)) setShift(true);
-      await wait(52 + Math.random() * 58);
-    }
   }
 
   var scenes = [
@@ -521,7 +511,7 @@
     },
   ];
 
-  async function play(scene) {
+  function setScene(scene) {
     sent.classList.remove("show");
     bubble.classList.remove("show");
     bubble.textContent = scene.incoming;
@@ -534,23 +524,103 @@
     toneSet = false;
     setShift(true);
     show("idle");
+  }
+
+  // With reduced motion there is no loop: each mode gets one still frame,
+  // the moment that tells it apart from the other two.
+  function still() {
+    var scene = scenes[0];
+    setScene(scene);
+    bubble.classList.remove("show");
+    setShift(false);
+    sendButton.classList.add("on");
+    if (mode === "manual") {
+      composed.textContent = scene.typed;
+    } else if (mode === "preview") {
+      composed.textContent = scene.typed;
+      show("preview", scene.translated);
+    } else {
+      composed.textContent = scene.translated;
+      show("replaced");
+    }
+  }
+
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Every pause in a scene belongs to one run of the loop. Picking a mode
+  // starts a new run, and the old one stops at its next pause instead of
+  // carrying on underneath it.
+  var STOP = {};
+  var run = 0;
+  function wait(ms) {
+    var mine = run;
+    return new Promise(function (resolve, reject) {
+      setTimeout(function () { mine === run ? resolve() : reject(STOP); }, ms);
+    });
+  }
+
+  async function tap(node) {
+    if (!node) return;
+    node.classList.add("tap");
+    try {
+      await wait(170);
+    } finally {
+      node.classList.remove("tap");
+    }
+    await wait(60);
+  }
+
+  async function type(text) {
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      var key = letters[ch.toLowerCase()];
+      if (key) {
+        press(key, ch);
+        if (shift) setShift(false);
+      } else if (ch === " ") {
+        press(fnKeys.space);
+      }
+      // Punctuation lives on the 123 layer; the demo types it without
+      // flipping layers, which would be a blur at this speed anyway.
+      composed.textContent += ch;
+      sendButton.classList.add("on");
+      // Auto-capitalization, as the keyboard does it: shift comes back on
+      // after the end of a sentence.
+      if (ch === " " && /[.!?]\s$/.test(composed.textContent)) setShift(true);
+      await wait(52 + Math.random() * 58);
+    }
+  }
+
+  async function play(scene) {
+    setScene(scene);
     await wait(1100);
 
     if (scene.casual) {
-      await tap(slot1.firstChild);
+      await tap(toneControl());
       toneSet = true;
       show("idle");
       await wait(700);
     }
 
     await type(scene.typed);
-    await wait(1100);
 
-    show("translating");
-    await wait(850);
-    show("preview", scene.translated);
-    await wait(1450);
-    await tap(slot1.firstChild);
+    if (mode === "manual") {
+      // Nothing runs on the pause; the translation waits for the button,
+      // and lands straight in the field once asked for.
+      await wait(700);
+      await tap(slot1.firstChild);
+      show("translating");
+      await wait(850);
+    } else {
+      await wait(1100);
+      show("translating");
+      await wait(850);
+      if (mode === "preview") {
+        show("preview", scene.translated);
+        await wait(1450);
+        await tap(slot1.firstChild);
+      }
+    }
     composed.textContent = scene.translated;
     show("replaced");
     await wait(1100);
@@ -573,19 +643,47 @@
     await wait(2300);
   }
 
-  async function run() {
-    for (var index = 0; ; index++) {
-      await play(scenes[index % scenes.length]);
+  var sceneIndex = 0;
+  async function loop() {
+    try {
+      for (;;) {
+        await play(scenes[sceneIndex % scenes.length]);
+        sceneIndex++;
+      }
+    } catch (error) {
+      if (error !== STOP) throw error;
     }
   }
 
-  // Start the loop only when the demo scrolls into view.
   var started = false;
+  modeGroup.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-mode]");
+    if (!button || button.getAttribute("data-mode") === mode) return;
+    mode = button.getAttribute("data-mode");
+    renderModes();
+    if (reducedMotion) {
+      still();
+    } else if (started) {
+      // Replay the current conversation from the top in the new mode.
+      run++;
+      loop();
+    } else {
+      show("idle");
+    }
+  });
+
+  if (reducedMotion) {
+    still();
+    document.getElementById("caret").remove();
+    return;
+  }
+
+  // Start the loop only when the demo scrolls into view.
   var demoIO = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting && !started) {
         started = true;
-        run();
+        loop();
         demoIO.disconnect();
       }
     });

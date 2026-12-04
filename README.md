@@ -121,8 +121,9 @@ long after the keyboard lost one. What it mirrors, and where:
 | In the demo | In the app repo |
 | --- | --- |
 | Rows, keys and their relative widths | `KeyboardLayout.rows` and `KeyboardGeometry.weight(for:)` |
-| What the bar shows in each state | `TranslationBar.swift` |
+| What the bar shows in each state and mode | `TranslationBar.swift` |
 | Default setup: Preview mode, Tone on | `KeyboardSettings` initializer defaults |
+| The mode switch's labels and descriptions | `KeyboardSettings.TranslationMode.label` and `.explanation` |
 | Bar wording in each language | The keyboard's `Localizable.xcstrings` |
 | Colours | Sampled from a device screenshot of the dark keyboard |
 
