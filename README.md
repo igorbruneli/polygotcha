@@ -105,9 +105,30 @@ The current claims, and what they rest on:
 | Full Access is optional and off by default | `RequestsOpenAccess` makes the switch exist; iOS keeps it off and the app never prompts. |
 | Translation runs on your device | Both engines are Apple's on-device models. No network model is offered. |
 | Works on any iPhone | Apple Translation needs no Apple Intelligence hardware. |
+| The first 10 translations are free | `KeyboardSettings.freeTranslationLimit` in the app's core package. |
+| 3.7 MB | The size the App Store lists for 1.7.1. Check it again after a release that adds assets. |
+| Made for iPhone Duo | 1.7.1 splits Home and the walkthrough at the fold; the keyboard is sized per idiom in `KeyboardChrome`. |
 
 If a claim cannot be traced to something in the app repo, it should not be
 on the site.
+
+## The keyboard demo
+
+The home page's demo is a replica of the keyboard as it ships, and it goes
+stale whenever the keyboard changes: it went on showing a settings gear
+long after the keyboard lost one. What it mirrors, and where:
+
+| In the demo | In the app repo |
+| --- | --- |
+| Rows, keys and their relative widths | `KeyboardLayout.rows` and `KeyboardGeometry.weight(for:)` |
+| What the bar shows in each state | `TranslationBar.swift` |
+| Default setup: Preview mode, Tone on | `KeyboardSettings` initializer defaults |
+| Bar wording in each language | The keyboard's `Localizable.xcstrings` |
+| Colours | Sampled from a device screenshot of the dark keyboard |
+
+Everything inside the device is sized in `--u`, one point of a 402 point
+wide iPhone, so the replica scales as one piece. Measure new parts in points
+from a screenshot and write them as multiples of `--u`.
 
 ## Licence
 
